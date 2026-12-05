@@ -72,6 +72,39 @@
     return s;
   }
 
+  function decodeXml(s) {
+    return String(s)
+      .replace(/&quot;/g, '"')
+      .replace(/&apos;/g, "'")
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&#x([0-9a-fA-F]+);/g, function (_, h) { return String.fromCharCode(parseInt(h, 16)); })
+      .replace(/&#(\d+);/g, function (_, d) { return String.fromCharCode(parseInt(d, 10)); })
+      .replace(/&amp;/g, '&');
+  }
+
+  function normalizeXmp(s) {
+    return String(s)
+      .replace(/\?\?>/g, '?>')
+      .replace(/<\?xpacket[^>]*\?>/gi, '');
+  }
+
+  function expandXmp(raw, out, group) {
+    if (!raw) return;
+    var text = decodeXml(normalizeXmp(raw));
+    var name = group || 'XMP';
+    out.push({ ifd: name, tag: 0, name: 'XML:com.adobe.xmp', value: text });
+    var m = /<([A-Za-z_][\w.-]*:)?AIGC(?:\s[^>]*)?>([\s\S]*?)<\/\1?AIGC>/i.exec(text);
+    if (m) {
+      try {
+        var obj = JSON.parse(m[2].trim());
+        Object.keys(obj).forEach(function (k) {
+          out.push({ ifd: name, tag: 0, name: 'AIGC.' + k, value: String(obj[k]) });
+        });
+      } catch (e) { /* 解析失败时保留原文 */ }
+    }
+  }
+
   // ---------- 元数据解析（手写 TIFF / PNG / WebP 容器解析，无第三方库） ----------
   function parseTiff(view, start, length) {
     var out = [];
@@ -174,6 +207,24 @@
     return null;
   }
 
+  function findJpegXmp(view) {
+    var p = 2;
+    while (p + 4 <= view.byteLength) {
+      if (view.getUint8(p) !== 0xff) { p++; continue; }
+      var m = view.getUint8(p + 1);
+      while (m === 0xff && p + 2 < view.byteLength) { p++; m = view.getUint8(p + 1); }
+      if (m === 0xd8 || m === 0x01 || (m >= 0xd0 && m <= 0xd7)) { p += 2; continue; }
+      if (m === 0xd9 || m === 0xda) break;
+      var len = view.getUint16(p + 2, false);
+      if (len < 2 || p + 2 + len > view.byteLength) break;
+      if (m === 0xe1 && len >= 31 && str(view, p + 4, 28) === 'http://ns.adobe.com/xap/1.0/') {
+        return str(view, p + 33, len - 31);
+      }
+      p += 2 + len;
+    }
+    return '';
+  }
+
   function parsePng(view) {
     var out = [];
     var p = 8;
@@ -215,7 +266,8 @@
         } else {
           val = '（压缩文本，未解压）';
         }
-        out.push({ ifd: 'PNG', tag: 0, name: key, value: val });
+        if (key === 'XML:com.adobe.xmp' || /^\s*<\?xml/i.test(val)) expandXmp(val, out, 'PNG');
+        else out.push({ ifd: 'PNG', tag: 0, name: key, value: val });
       } else if (type === 'tIME' && len >= 7) {
         out.push({
           ifd: 'PNG', tag: 0, name: '修改时间',
@@ -237,7 +289,7 @@
       var size = view.getUint32(p + 4, true);
       if (p + 8 + size > view.byteLength) break;
       if (type === 'EXIF') out = out.concat(parseTiff(view, p + 8, size));
-      else if (type === 'XMP ') out.push({ ifd: 'XMP', tag: 0, name: 'XMP', value: str(view, p + 8, Math.min(size, 160)) + '…' });
+      else if (type === 'XMP ') expandXmp(str(view, p + 8, size), out, 'XMP');
       p += 8 + size + (size % 2);
     }
     return out;
@@ -247,7 +299,9 @@
     var view = new DataView(buffer);
     if (ext === 'jpg' || ext === 'jpeg') {
       var found = findJpegExif(view);
-      return found ? parseTiff(view, found.start, found.length) : [];
+      var out = found ? parseTiff(view, found.start, found.length) : [];
+      expandXmp(findJpegXmp(view), out, 'XMP');
+      return out;
     }
     if (ext === 'png') return parsePng(view);
     if (ext === 'webp') return parseWebp(view);

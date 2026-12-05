@@ -12,7 +12,9 @@
 - 可搜索的标签表格：按分组、标签名、值过滤（如 GPS、相机、时间）
 - 单个删除、批量删除，单张保存、批量打包 ZIP（自研 store 模式，无第三方库）
 - 删除后队列显示「已清理」，标签表清空
-- 解析来自文件字节本身：JPEG APP1 Exif、PNG `eXIf` / `tEXt` / `iTXt` / `zTXt` / `tIME`、WebP `EXIF` / `XMP` 块
+- 解析来自文件字节本身：JPEG APP1 Exif 与 XMP、PNG `eXIf` / `tEXt` / `iTXt` / `zTXt` / `tIME`、WebP `EXIF` / `XMP` 块
+- XMP 容错：修正异常的 `??>`、去掉 xpacket 处理指令、解码 `&quot;` 等 XML 实体
+- 自动把 XMP 里的 `TC260:AIGC`（AIGC 标识）拆成 `AIGC.Label` / `AIGC.ContentProducer` / `AIGC.ProduceID` 等可搜索字段，同时保留原始 XMP 文本
 
 ## 明确回退（严格零依赖）
 
@@ -28,6 +30,7 @@
 ## 实现要点
 
 - 手写 TIFF/Exif IFD 解析（含 ExifIFD 与 GPSIFD 指针），无 `piexif` / `exifreader` 等依赖
+- 手写 JPEG APP1 XMP 标识 `http://ns.adobe.com/xap/1.0/` 识别；PNG iTXt 关键词 `XML:com.adobe.xmp` 走同一套 XMP 展开逻辑
 - GPS 有理数 DMS 转换为十进制度数；曝光时间显示为 `1/n s`，光圈显示为 `f/x`
 - 所有逻辑在 `app.js` 的 IIFE 内，普通 `<script>` 引入，`file://` 下可用
 - ZIP 为 store 模式（CRC32 + local header + central directory + EOCD），UTF-8 文件名
@@ -38,6 +41,7 @@
 - `node --check tools/exif-viewer/app.js`
 - 双击 `index.html` 可独立运行；首页分类/搜索能找到该工具
 - 用手机照片验证品牌、型号、GPS、拍摄时间等标签可读；搜索 `GPS` 能过滤
+- 用带 `XML:com.adobe.xmp` 的 PNG 验证：`??>` 显示为 `?>`、`&quot;` 显示为正常引号，并能搜到 `AIGC.ContentProducer` / `doubao`
 - 删除后保存，用本工具重新打开验证标签为空
 - HEIC / PDF 应标红并明确提示不支持
 - ZIP 可用 Python `zipfile` 校验完整性
