@@ -61,7 +61,22 @@ tiny-toolset/                # 即本仓库根目录（克隆后所在目录）
 │   │   ├── style.css
 │   │   ├── app.js
 │   │   └── README.md           #   该工具的详细说明
-│   └── llm-kill-line/          # 工具二：大语言模型斩杀线
+│   ├── image-converter/        # 工具二：图片格式转换器
+│   │   ├── index.html
+│   │   ├── style.css
+│   │   ├── app.js
+│   │   └── README.md
+│   ├── image-compressor/       # 工具三：图片压缩器
+│   │   ├── index.html
+│   │   ├── style.css
+│   │   ├── app.js
+│   │   └── README.md
+│   ├── exif-viewer/            # 工具四：EXIF 查看器
+│   │   ├── index.html
+│   │   ├── style.css
+│   │   ├── app.js
+│   │   └── README.md
+│   └── llm-kill-line/          # 工具五：大语言模型斩杀线
 │       ├── index.html
 │       ├── style.css
 │       ├── app.js
@@ -79,6 +94,9 @@ tiny-toolset/                # 即本仓库根目录（克隆后所在目录）
 | 工具 | 说明 | 入口 |
 |---|---|---|
 | 💧 图片水印 | 批量加文字 / Logo 水印，九宫格定位 + 平铺防截图 | [打开](tools/image-watermark/) |
+| 🔄 图片格式转换器 | 批量转换 JPG / PNG / WebP / AVIF，逐张或打包 ZIP 下载 | [打开](tools/image-converter/) |
+| 📉 图片压缩器 | 本地压缩 JPG / PNG / WebP / SVG，质量可调并剥离元数据 | [打开](tools/image-compressor/) |
+| 🔍 EXIF 查看器 | 查看、搜索、删除图片元数据，保护隐私 | [打开](tools/exif-viewer/) |
 | 🎯 LLM 斩杀线 | 大模型「成本 / 参数 × 表现」散点图，一键找出更省且更强的替代者 | [打开](tools/llm-kill-line/) |
 
 ### 🎯 大语言模型斩杀线
@@ -116,6 +134,50 @@ tiny-toolset/                # 即本仓库根目录（克隆后所在目录）
 4. 点「导出当前图片」保存单张，或「批量导出全部」打包下载所有图片
 
 > 默认水印文字是「仅供本人使用 · 请勿转载」，记得改成你自己的。
+
+### 🔄 图片格式转换器
+
+批量把图片转为 JPG / PNG / WebP / AVIF，全程本地完成。
+[→ 详细文档](tools/image-converter/README.md)
+
+**功能**
+
+- 最多 20 张，支持点击选择、拖放、`Ctrl+V` 粘贴
+- 输出 JPG / PNG / WebP / AVIF，默认 JPG；上次选择会记住
+- JPG 导出自动填白底，PNG / WebP 保留透明
+- 逐张导出或批量打包 ZIP；缩略图队列可切换、移除、清空
+- 内置格式科普与相邻工具入口
+
+**明确回退**：浏览器无法解码的 HEIC / TIFF / ICO 等输入会标红跳过；不支持的 AVIF / WebP 编码会回退为 PNG 并提示，不静默替换。
+
+### 📉 图片压缩器
+
+本地压缩 JPG / PNG / WebP / SVG，实时对比体积，导出时剥离元数据。
+[→ 详细文档](tools/image-compressor/README.md)
+
+**功能**
+
+- 质量 10–100 可调，滑块与数值框双向同步，默认 80
+- 实时显示压缩前后体积与减少/增加百分比
+- 重新编码自动剥离 EXIF / GPS / 相机信息
+- 逐张保存或批量打包 ZIP；SVG 移除注释、metadata 与多余空白
+- 质量偏好保存在本地
+
+**明确回退**：GIF 动图逐帧优化、SVGZ 解压、PNG8 减色板本版本未实现，界面明确标注并跳过，不生成静态帧冒充优化结果。
+
+### 🔍 EXIF 查看器
+
+查看、搜索、删除 JPG / PNG / WebP 的元数据。
+[→ 详细文档](tools/exif-viewer/README.md)
+
+**功能**
+
+- 表格查看品牌、型号、GPS、拍摄时间、软件等标签
+- 按标签名搜索（如 `GPS`、`相机`、`时间`），快速定位隐私信息
+- 单个删除 / 批量删除；单张保存 / 批量打包 ZIP
+- 手写 TIFF / PNG / WebP 容器解析，不依赖任何 EXIF 库
+
+**明确回退**：HEIC / GIF / AVIF / MP4 / MOV / PDF 标红跳过并提示；删除通过重新编码实现，保留朝向、色彩表现、尺寸与透明度，删除 GPS / 设备 / 时间 / 缩略图 / 软件标签。
 
 ## 🎨 主题系统
 

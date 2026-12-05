@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>图片压缩器 · 工具箱</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<script>document.documentElement.setAttribute('data-theme', (function(){try{return localStorage.getItem('tools-hub-theme')}catch(e){return null}})()||'clean')</script>
+<link rel="stylesheet" href="../../assets/css/theme.css?v=20260919">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../../assets/css/theme-maximal.css?v=20260919">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back-home" href="../../index.html" title="返回工具集">←</a>
+  <div class="brand">
+    <h1>图片压缩器</h1>
+    <p class="sub">JPG / PNG / WebP / SVG · 本地压缩，自动剥离元数据</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="layout">
+    <section class="card">
+      <h2>1. 添加图片</h2>
+      <label class="dropzone" id="dropzone">
+        <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.webp,.gif,.svg,.svgz" multiple>
+        <strong>拖放图片到这里，或点击选择</strong>
+        <span>最多 20 张 · JPG / PNG / WebP / SVG（GIF 动图与 SVGZ 暂不支持）</span>
+      </label>
+      <div class="actions">
+        <button type="button" class="btn btn-ghost btn-small" id="btnAdd">添加图片</button>
+        <button type="button" class="btn btn-ghost btn-small" id="btnClear">清空列表</button>
+        <span class="count" id="count">0 张</span>
+      </div>
+      <div class="queue" id="thumbList" aria-label="已添加图片"></div>
+      <p class="subtle" id="emptyTip">还没有图片。添加后可以在这里逐张切换。</p>
+
+      <h2>2. 压缩质量</h2>
+      <div class="range-row">
+        <input type="range" id="qualityRange" min="10" max="100" step="1" value="80" aria-label="压缩质量">
+        <input type="number" id="qualityNum" min="10" max="100" step="1" value="80" aria-label="压缩质量数值">
+        <button type="button" class="btn btn-small" id="btnApply">应用</button>
+      </div>
+      <p class="subtle">JPG / WebP 质量 10–100，默认 80。PNG 为无损重编码，质量滑块不影响 PNG。</p>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="btnSaveCurrent">保存当前图片</button>
+        <button type="button" class="btn btn-primary" id="btnSaveAll">批量保存全部（ZIP）</button>
+      </div>
+      <div class="progress hidden" id="progress"><div class="progress-bar" id="progressBar"></div></div>
+      <p class="notice" id="tip">压缩在本地完成。导出会重新编码，因此 EXIF / GPS / 相机信息会被自动剥离。</p>
+    </section>
+
+    <section class="card">
+      <h2>预览与体积</h2>
+      <div class="preview-box">
+        <img id="preview" alt="预览" hidden>
+        <div class="preview-empty" id="previewEmpty">选择一张图片查看预览</div>
+      </div>
+      <div class="stats">
+        <div class="stat"><span>文件名</span><b id="statName">—</b></div>
+        <div class="stat"><span>输出格式</span><b id="statOut">—</b></div>
+        <div class="stat"><span>压缩前</span><b id="beforeSize">—</b></div>
+        <div class="stat"><span>压缩后</span><b id="afterSize">—</b></div>
+        <div class="stat"><span>体积变化</span><b id="savedPct">—</b></div>
+        <div class="stat"><span>尺寸</span><b id="statSize">—</b></div>
+      </div>
+      <p class="notice warn" id="compatTip">兼容性提示：GIF 动图逐帧减色板优化需要动画帧处理能力，本版本未实现；SVGZ 需先解压，请改用 SVG。</p>
+
+      <details class="guide">
+        <summary>各格式的处理方式（参考 imagecompressor.com）</summary>
+        <p><b>JPG</b>：按质量滑块重新编码，导出时自动填白底并剥离元数据。</p>
+        <p><b>WebP</b>：与 JPG 相同的质量滑块；同等画质下通常比 JPG 更小。</p>
+        <p><b>PNG</b>：无损重编码，保留透明度。原站的 PNG8 减色板（最多 256 色）本版本未实现，如照片类 PNG 想显著减小体积，建议用「图片格式转换器」转 WebP。</p>
+        <p><b>SVG</b>：移除注释、metadata 与标签间多余空白，保留图形本身；不做路径优化。</p>
+        <p><b>GIF / SVGZ</b>：明确跳过并在队列中标红，不会生成静态帧冒充“优化结果”。</p>
+      </details>
+    </section>
+  </div>
+
+  <div class="tool-links">
+    related tools：
+    <a href="../image-converter/">图片格式转换器</a>
+    <a href="../exif-viewer/">EXIF 查看器</a>
+    <a href="../../docs/adding-tools.md">添加新工具</a>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+<script src="../../assets/js/theme.js?v=20260919"></script>
+</body>
+</html>

@@ -50,6 +50,66 @@ window.TOOLS = [
     ]
   },
   {
+    id: 'image-converter',
+    name: '图片格式转换器',
+    desc: '批量把图片转换为 JPG / PNG / WebP / AVIF，最多 20 张，逐张或打包 ZIP 下载。',
+    icon: '🔄',
+    illustration: 'assets/img/rocket.png',
+    category: '图片处理',
+    categoryId: 'image',
+    tags: ['格式转换', '批量处理', 'JPG', 'PNG', 'WebP', 'AVIF'],
+    path: 'tools/image-converter/',
+    version: '0.1.0',
+    updated: '2026-12-05',
+    features: [
+      '最多 20 张批量转换，支持拖放与粘贴导入',
+      '输出 JPG / PNG / WebP / AVIF，不支持的格式明确回退',
+      '逐张导出或打包 ZIP 下载',
+      'JPG 自动填白底，PNG / WebP 保留透明',
+      '内置格式说明与相邻工具入口'
+    ]
+  },
+  {
+    id: 'image-compressor',
+    name: '图片压缩器',
+    desc: '本地压缩 JPG / PNG / WebP / SVG，实时对比体积，导出时自动剥离元数据。',
+    icon: '📉',
+    illustration: 'assets/img/boom.png',
+    category: '图片处理',
+    categoryId: 'image',
+    tags: ['压缩', '体积优化', '质量调节', '元数据'],
+    path: 'tools/image-compressor/',
+    version: '0.1.0',
+    updated: '2026-12-05',
+    features: [
+      '质量 10–100 可调，滑块与数值框双向同步',
+      '实时显示压缩前后体积与变化百分比',
+      '导出自动剥离 EXIF / GPS 元数据',
+      '逐张保存或批量打包 ZIP',
+      'GIF 动图 / SVGZ 明确跳过，不生成假结果'
+    ]
+  },
+  {
+    id: 'exif-viewer',
+    name: 'EXIF 查看器',
+    desc: '查看、搜索、删除 JPG / PNG / WebP 的元数据，全部在本地完成。',
+    icon: '🔍',
+    illustration: 'assets/img/sparkles.png',
+    category: '图片处理',
+    categoryId: 'image',
+    tags: ['EXIF', 'GPS', '隐私', '元数据'],
+    path: 'tools/exif-viewer/',
+    version: '0.1.0',
+    updated: '2026-12-05',
+    features: [
+      '表格查看品牌、型号、GPS、时间等标签',
+      '按标签名搜索，快速定位隐私信息',
+      '单个删除 / 批量删除元数据',
+      '单张保存或批量打包 ZIP',
+      '不支持的格式明确标红跳过'
+    ]
+  },
+  {
     id: 'llm-kill-line',
     name: '大语言模型斩杀线',
     desc: '把各家大模型的「成本 × 表现」画成散点图，点中任意一个模型即可找出所有更便宜且更强的替代者。',

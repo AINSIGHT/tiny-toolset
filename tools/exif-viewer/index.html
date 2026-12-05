@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>EXIF 查看器 · 工具箱</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<script>document.documentElement.setAttribute('data-theme', (function(){try{return localStorage.getItem('tools-hub-theme')}catch(e){return null}})()||'clean')</script>
+<link rel="stylesheet" href="../../assets/css/theme.css?v=20260919">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../../assets/css/theme-maximal.css?v=20260919">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back-home" href="../../index.html" title="返回工具集">←</a>
+  <div class="brand">
+    <h1>EXIF 查看器</h1>
+    <p class="sub">查看、搜索、删除图片元数据 · 全部在本地完成</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="layout">
+    <section class="card">
+      <h2>1. 添加文件</h2>
+      <label class="dropzone" id="dropzone">
+        <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.webp,.heic,.heif,.gif,.avif,.mp4,.mov,.pdf" multiple>
+        <strong>拖放文件到这里，或点击选择</strong>
+        <span>最多 20 个 · 当前支持 JPG / PNG / WebP 的解析与清理</span>
+      </label>
+      <div class="actions">
+        <button type="button" class="btn btn-ghost btn-small" id="btnAdd">添加文件</button>
+        <button type="button" class="btn btn-ghost btn-small" id="btnClear">清空列表</button>
+        <span class="count" id="count">0 个</span>
+      </div>
+      <div class="queue" id="thumbList" aria-label="已添加文件"></div>
+      <p class="subtle" id="emptyTip">还没有文件。添加后可在右侧查看标签。</p>
+
+      <h2>2. 清理与保存</h2>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="btnRemoveExif">删除当前文件 EXIF</button>
+        <button type="button" class="btn btn-primary" id="btnRemoveAll">批量删除</button>
+        <button type="button" class="btn" id="btnSave">保存当前</button>
+        <button type="button" class="btn" id="btnSaveAll">保存全部（ZIP）</button>
+      </div>
+      <div class="progress hidden" id="progress"><div class="progress-bar" id="progressBar"></div></div>
+      <p class="notice" id="tip">删除通过重新编码实现，因此浏览器的解码朝向会被固化到图像中，方向不会丢失。</p>
+    </section>
+
+    <section class="card">
+      <h2>元数据标签</h2>
+      <div class="search-row">
+        <input type="search" id="exifSearch" placeholder="搜索标签，如 GPS、相机、时间…" autocomplete="off" aria-label="搜索标签">
+        <button type="button" class="btn btn-small" id="exifSearchClear">清空</button>
+      </div>
+      <p class="subtle" id="tableMeta">未选择文件</p>
+      <div class="table-wrap">
+        <table class="exif">
+          <thead><tr><th>分组</th><th>标签</th><th>值</th></tr></thead>
+          <tbody id="exifBody"><tr><td colspan="3" class="muted">请先添加支持的文件</td></tr></tbody>
+        </table>
+      </div>
+      <p class="notice warn" id="compatTip">当前版本支持 JPG / PNG / WebP 的元数据读取与清理。HEIC / HEIF / GIF / AVIF / MP4 / MOV / PDF 会在队列中标红并跳过，不会假装已清理。</p>
+
+      <details class="guide">
+        <summary>删除与保留的内容</summary>
+        <p><b>删除</b>：GPS 坐标、相机/设备信息、时间戳、缩略图、软件标签等元数据。</p>
+        <p><b>保留</b>：浏览器解码后的画面朝向、色彩表现、图像尺寸、实际像素数据、PNG/WebP 透明度。</p>
+        <p>为保证朝向与色彩正确，文件会按浏览器解码结果重新编码；因此像素数据会被重新压缩，不是无损的字节级裁剪。</p>
+      </details>
+    </section>
+  </div>
+
+  <div class="tool-links">
+    related tools：
+    <a href="../image-converter/">图片格式转换器</a>
+    <a href="../image-compressor/">图片压缩器</a>
+    <a href="../../docs/adding-tools.md">添加新工具</a>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+<script src="../../assets/js/theme.js?v=20260919"></script>
+</body>
+</html>
